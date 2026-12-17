@@ -16,10 +16,13 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1722904238945276');
+fbq('init', '1865315061682790');
 fbq('track', 'PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1722904238945276&ev=PageView&noscript=1"
+/><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1865315061682790&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
 <!-- Google tag (gtag.js) -->
@@ -2128,11 +2131,11 @@ svg.illu .acc { stroke: var(--aqua); }
         trackMetaCheckout(ev);
       } else if (LISTEN_CTA_IDS.indexOf(a.getAttribute('data-od-id')) > -1) {
         if (typeof fbq === 'function') {
-          fbq('track', 'Lead', { content_name: 'Set listen' });
+          fbq('trackSingle', '1722904238945276', 'Lead', { content_name: 'Set listen' });
         }
       } else if (href.indexOf('wa.me') > -1 || href.indexOf('whatsapp.com') > -1) {
         if (typeof fbq === 'function') {
-          fbq('track', 'Lead', { content_name: 'WhatsApp promokod' });
+          fbq('trackSingle', '1722904238945276', 'Lead', { content_name: 'WhatsApp promokod' });
         }
       }
     } catch (err) { /* analytics must never interrupt navigation */ }
