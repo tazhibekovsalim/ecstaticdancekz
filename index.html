@@ -2174,6 +2174,29 @@ svg.illu .acc { stroke: var(--aqua); }
       var segs = ['src-' + src];
       if (med) segs.push('med-' + med);
       if (cmp) segs.push('cmp-' + cmp);
+      // Only the tagged Solstice ad. Keep direct returns separate from fresh clicks.
+      var key = 'eda:ad:' + hanaka.eventId;
+      var cutoff = Date.parse('2026-12-20T15:30:00+05:00');
+      var paid = hanaka.eventId === 'eda-2026-12-20' && src === 'ig' &&
+        med === 'ad' && cmp === 's20c' && Date.now() < cutoff;
+      var tokenOK = function (v) {
+        return typeof v === 'string' && /^[A-Za-z0-9_-]{16}$/.test(v) && !v.includes('__');
+      };
+      var visit = {at: Date.now()};
+      try {
+        var previous = JSON.parse(localStorage.getItem(key) || 'null');
+        var direct = !location.search && !document.referrer;
+        if (paid) {
+          localStorage.setItem(key, JSON.stringify(visit));
+        } else if (direct && previous && previous.at <= Date.now() &&
+                   Date.now() - previous.at < 604800000 && Date.now() < cutoff &&
+                   hanaka.eventId === 'eda-2026-12-20') {
+          segs = ['src-ig', 'med-ar', 'cmp-s20c'];
+          if (tokenOK(previous.token)) segs.push('fb-' + previous.token);
+        } else if (!direct || previous) {
+          localStorage.removeItem(key);
+        }
+      } catch (_) { /* Storage may be disabled. Keep normal ticket links. */ }
       setLinks(segs);
 
       // fbclid regularly exceeds Telegram's 64-char start-payload limit.
@@ -2191,6 +2214,15 @@ svg.illu .acc { stroke: var(--aqua); }
           if (!data || !data.meta_click_id) return;
           if ((hanaka.eventId + '__' + segs.concat('fb-' + data.meta_click_id).join('__')).length > 64) return;
           setLinks(segs.concat('fb-' + data.meta_click_id));
+          if (paid && tokenOK(data.meta_click_id)) {
+            try {
+              var current = JSON.parse(localStorage.getItem(key) || 'null');
+              if (current && current.at === visit.at) {
+                visit.token = data.meta_click_id;
+                localStorage.setItem(key, JSON.stringify(visit));
+              }
+            } catch (_) { /* Navigation must work without storage. */ }
+          }
         })
         .catch(function () { /* keep the non-Meta link */ });
     } catch (e) { /* старый браузер/битый URL — остаётся дефолтная ссылка с __src-landing */ }
